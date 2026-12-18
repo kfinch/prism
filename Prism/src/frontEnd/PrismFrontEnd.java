@@ -43,7 +43,7 @@ public class PrismFrontEnd extends JFrame {
 		//initialize various panels
 		gamePanel = game.display;
 		menuPanel = new MenuPanel(this);
-		prefsPanel = new PreferencesPanel();
+		prefsPanel = new PreferencesPanel(this);
 		scoresPanel = new ScoresPanel();
 		
 		//initialize and add the container panel and its cards
@@ -70,7 +70,7 @@ public class PrismFrontEnd extends JFrame {
 	
 	public void swapToPrefsPanel(){
 		((CardLayout)containerPanel.getLayout()).show(containerPanel, PREFS_CARDNAME);
-		prefsPanel.requestFocus();
+		prefsPanel.focusControls();
 	}
 	
 	public void swapToScoresPanel(){
@@ -79,6 +79,7 @@ public class PrismFrontEnd extends JFrame {
 	}
 	
 	public void newGame(){
+		game.setWavePreferences(prefsPanel.getEnemyCountMultiplier(), prefsPanel.getWaveSpacingFrames());
 		game.newGame();
 	}
 	

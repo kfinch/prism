@@ -4,6 +4,7 @@ import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import util.PaintableShapes;
@@ -74,8 +75,9 @@ public abstract class Tower extends EntityWithAttack {
 	public double facing;
 	
 	public boolean isLit;
-	
+
 	public PaintableShapes shapes;
+	private List<UpgradeOption> upgradeOptions;
 	
 	public Tower(String id, String name, String description,
 			     GameState gameState, Point2d loc, Node currNode, double priority, int spawnFrame, int tier,
@@ -228,6 +230,38 @@ public abstract class Tower extends EntityWithAttack {
 			return null;
 	}
 	
+	public List<UpgradeOption> getUpgradeOptions(){
+		if(upgradeOptions == null){
+			List<UpgradeOption> options = new ArrayList<UpgradeOption>();
+			addUpgradeOption(options, 'R', generateRedUpgrade());
+			addUpgradeOption(options, 'G', generateGreenUpgrade());
+			addUpgradeOption(options, 'B', generateBlueUpgrade());
+			upgradeOptions = Collections.unmodifiableList(options);
+		}
+		return upgradeOptions;
+	}
+	
+	private void addUpgradeOption(List<UpgradeOption> options, char color, Tower upgrade){
+		if(upgrade != null){
+			double cost = GameRunner.TOWER_COST_MULTIPLIER * Math.pow(2, tier);
+			options.add(new UpgradeOption(color, upgrade.id, upgrade.name, cost));
+		}
+	}
+	
+	public static final class UpgradeOption {
+		public final char color;
+		public final String towerId;
+		public final String towerName;
+		public final double cost;
+		
+		private UpgradeOption(char color, String towerId, String towerName, double cost){
+			this.color = color;
+			this.towerId = towerId;
+			this.towerName = towerName;
+			this.cost = cost;
+		}
+	}
+	
 	protected static PaintableShapes generateBaseShapes(Point2d loc){
 		PaintableShapes result = new PaintableShapes(loc);
 		
@@ -336,8 +370,13 @@ public abstract class Tower extends EntityWithAttack {
 		if(isGhost){
 			double percentComplete = 1 - ((double)ghostTimer/(double)GHOST_DURATION);
 			super.paintStatusBar(g2d, centerX, centerY, tileSize, 0, 0, 1.0, 0.3, percentComplete,
-					             Color.darkGray, Color.white);
+								 Color.darkGray, Color.white);
 		}
+	}
+
+	@Override
+	protected void paintShapes(Graphics2D g2d, int centerX, int centerY, int tileSize){
+		shapes.paintShapes(g2d, centerX, centerY, tileSize, !isLit);
 	}
 }
 

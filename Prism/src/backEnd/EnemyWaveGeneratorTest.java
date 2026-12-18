@@ -16,6 +16,13 @@ public class EnemyWaveGeneratorTest extends EnemyWaveGenerator {
 	private List<WaveModifier> modifierTypes;
 	
 	public EnemyWaveGeneratorTest(double baseTier, double tierStep){
+		this(baseTier, tierStep, DEFAULT_ENEMY_COUNT_MULTIPLIER, DEFAULT_WAVE_DOWNTIME);
+	}
+
+	public EnemyWaveGeneratorTest(double baseTier, double tierStep, double enemyCountMultiplier, int waveDowntime){
+		super(DEFAULT_WAVE_DURATION, waveDowntime,
+			  DEFAULT_HORDE_DURATION_EXTENSION, DEFAULT_PACK_DURATION_REDUCTION,
+			  DEFAULT_ELITE_TIER_BONUS, DEFAULT_ELITE_NUMBER_REDUCTION, enemyCountMultiplier);
 		this.baseTier = baseTier;
 		this.tierStep = tierStep;
 		this.waveNumber = 0;

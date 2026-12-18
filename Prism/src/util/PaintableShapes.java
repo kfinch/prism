@@ -130,10 +130,14 @@ public class PaintableShapes {
 	}
 	
 	public void paintShapes(Graphics2D g2d, int centerX, int centerY, int tileSize){
+		paintShapes(g2d, centerX, centerY, tileSize, false);
+	}
+
+	public void paintShapes(Graphics2D g2d, int centerX, int centerY, int tileSize, boolean grayscale){
 		for(Object o : shapes){
 			if(o instanceof Circle){
 				Circle c = (Circle) o;
-				g2d.setColor(c.color);
+				g2d.setColor(displayColor(c.color, grayscale));
 				g2d.fillOval((int)(centerX + (c.xLoc - c.radius)*tileSize), (int)(centerY + (c.yLoc - c.radius)*tileSize),
 						     (int)(c.radius*2*tileSize), (int)(c.radius*2*tileSize));
 			}
@@ -145,16 +149,23 @@ public class PaintableShapes {
 					absXPoints[i] = (int) (centerX + p.xPoints[i]*tileSize);
 					absYPoints[i] = (int) (centerY + p.yPoints[i]*tileSize);
 				}
-				g2d.setColor(p.color);
+				g2d.setColor(displayColor(p.color, grayscale));
 				g2d.fillPolygon(absXPoints, absYPoints, p.nPoints);
 			}
 			else if(o instanceof Rectangle){
 				Rectangle r = (Rectangle) o;
-				g2d.setColor(r.color);
+				g2d.setColor(displayColor(r.color, grayscale));
 				g2d.fillRect((int)(centerX + r.x1*tileSize), (int)(centerY + r.y1*tileSize),
 						     (int)((r.x2-r.x1)*tileSize), (int)((r.y2-r.y1)*tileSize));
 			}
 		}
+	}
+
+	private Color displayColor(Color color, boolean grayscale){
+		if(!grayscale)
+			return color;
+		int gray = (int) Math.round(0.299 * color.getRed() + 0.587 * color.getGreen() + 0.114 * color.getBlue());
+		return new Color(gray, gray, gray, color.getAlpha());
 	}
 }
 

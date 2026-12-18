@@ -47,6 +47,8 @@ public class GameRunner implements ActionListener {
 	
 	public int boardWidth;
 	public int boardHeight;
+	private double enemyCountMultiplier = EnemyWaveGenerator.DEFAULT_ENEMY_COUNT_MULTIPLIER;
+	private int waveDowntime = EnemyWaveGenerator.DEFAULT_WAVE_DOWNTIME;
 	
 	public GameState gameState;
 	public EnemyWaveGenerator waveGenerator;
@@ -96,8 +98,14 @@ public class GameRunner implements ActionListener {
 
 	public void newGame(){
 		gameState = new GameState(boardWidth, boardHeight);
-		waveGenerator = new EnemyWaveGeneratorTest(); //TODO: remove / change testing here
+		waveGenerator = new EnemyWaveGeneratorTest(EnemyWaveGeneratorTest.DEFAULT_BASE_TIER,
+				EnemyWaveGeneratorTest.DEFAULT_TIER_STEP, enemyCountMultiplier, waveDowntime); //TODO: remove / change testing here
 		pause();
+	}
+
+	public void setWavePreferences(double enemyCountMultiplier, int waveDowntime){
+		this.enemyCountMultiplier = enemyCountMultiplier;
+		this.waveDowntime = waveDowntime;
 	}
 	
 	public void pause(){

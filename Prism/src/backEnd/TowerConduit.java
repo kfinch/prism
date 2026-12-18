@@ -23,7 +23,7 @@ public class TowerConduit extends SimpleTower implements LightSource {
 	
 	public static final double MIN_LIGHT_INCREASE = 0.003;
 	public static final double LIGHT_INCREASE_RATE = 0.005;
-	public static final double RADIANCE = 9.7;
+	public static final double RADIANCE = 12;
 	
 	public static final double PERCENT_HEALTH_HARM = 0.10;
 	

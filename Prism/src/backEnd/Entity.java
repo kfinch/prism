@@ -207,9 +207,13 @@ public abstract class Entity {
 		int centerX = (int) (cornerX + loc.x*tileSize);
 		int centerY = (int) (cornerY + loc.y*tileSize);
 		shapes.loc = new Point2d(loc);
-		shapes.paintShapes(g2d, centerX, centerY, tileSize);
+		paintShapes(g2d, centerX, centerY, tileSize);
 		if(showHealthBar && currHealth != maxHealth.modifiedValue)
 			paintHealthBar(g2d, centerX, centerY, tileSize);
+	}
+
+	protected void paintShapes(Graphics2D g2d, int centerX, int centerY, int tileSize){
+		shapes.paintShapes(g2d, centerX, centerY, tileSize);
 	}
 	
 	protected void paintStatusBar(Graphics2D g2d, int centerX, int centerY, int tileSize, double xOffset, double yOffset,

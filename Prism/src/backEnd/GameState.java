@@ -248,13 +248,15 @@ public class GameState {
 			if(GeometryUtils.distFromTowerEdge(e.loc.x, e.loc.y, x, y) <= 0) //TODO: make margin bigger?
 				return false;
 		}
-		
-		for(LightSource ls : lightSources){ //check for is lit
-			if(GeometryUtils.dist(ls.getLocation().x, ls.getLocation().y, x, y) <= ls.lightRadius() - Math.sqrt(2))
-				return true;
+
+		// check if the full perimeter is lit
+		for(int xi = x-1; xi<=x+1; xi++){
+			for(int yi = y-1; yi<=y+1; yi++){
+				if(!isLit(new Point2d(xi, yi)))
+					return false;
+			}
 		}
-		
-		return false;
+		return true;
 	}
 	
 	public void addTower(int x, int y, Tower tower){

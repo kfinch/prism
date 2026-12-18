@@ -58,7 +58,7 @@ public class MenuPanel extends JPanel implements KeyListener {
 			parent.newGame();
 			break;
 		case KeyEvent.VK_P:
-			//parent.swapToPrefsPanel(); TODO: implement these panels
+			parent.swapToPrefsPanel();
 			break;
 		case KeyEvent.VK_H:
 			//parent.swapToScoresPanel(); TODO: implement these panels

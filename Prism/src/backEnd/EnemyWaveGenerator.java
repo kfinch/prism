@@ -10,6 +10,7 @@ public abstract class EnemyWaveGenerator {
 	
 	public static final int DEFAULT_WAVE_DURATION = 1200;
 	public static final int DEFAULT_WAVE_DOWNTIME = 400;
+	public static final double DEFAULT_ENEMY_COUNT_MULTIPLIER = 1.0;
 	
 	public static final double DEFAULT_HORDE_DURATION_EXTENSION = 1.5;
 	
@@ -25,6 +26,7 @@ public abstract class EnemyWaveGenerator {
 	public final double packDurationReduction;
 	public final double eliteTierBonus;
 	public final double eliteNumberReduction;
+	public final double enemyCountMultiplier;
 	
 	private LinkedList<EnemyWave> incomingWaves;
 	
@@ -41,12 +43,23 @@ public abstract class EnemyWaveGenerator {
 	public EnemyWaveGenerator(int waveDuration, int waveDowntime,
 							  double hordeDurationExtension, double packDurationReduction,
 							  double eliteTierBonus, double eliteNumberReduction){
+		this(waveDuration, waveDowntime, hordeDurationExtension, packDurationReduction,
+				eliteTierBonus, eliteNumberReduction, DEFAULT_ENEMY_COUNT_MULTIPLIER);
+	}
+
+	public EnemyWaveGenerator(int waveDuration, int waveDowntime,
+							  double hordeDurationExtension, double packDurationReduction,
+							  double eliteTierBonus, double eliteNumberReduction,
+							  double enemyCountMultiplier){
+		if(enemyCountMultiplier <= 0 || Double.isNaN(enemyCountMultiplier) || Double.isInfinite(enemyCountMultiplier))
+			throw new IllegalArgumentException("Enemy count multiplier must be a positive finite number");
 		this.waveDuration = waveDuration;
 		this.waveDowntime = waveDowntime;
 		this.hordeDurationExtension = hordeDurationExtension;
 		this.packDurationReduction = packDurationReduction;
 		this.eliteTierBonus = eliteTierBonus;
 		this.eliteNumberReduction = eliteNumberReduction;
+		this.enemyCountMultiplier = enemyCountMultiplier;
 		
 		this.incomingWaves = new LinkedList<EnemyWave>();
 		
@@ -94,34 +107,19 @@ public abstract class EnemyWaveGenerator {
 			result *= hordeDurationExtension;
 		else if(wave.modifier == WaveModifier.ELITE)
 			result *= eliteNumberReduction;
-		return result;
+		return Math.max(1, (int)Math.round(result * enemyCountMultiplier));
 	}
 	
 	private void prepareCurrentWave(){
 		EnemyWave currWave = incomingWaves.getFirst();
 		currWaveStartFrame = nextWaveStartFrame;
 
-		int waveLength = waveDuration;
-		totalToSpawn = currWave.enemy.getBaseWaveSize();
-		switch(currWave.modifier){
-		case HORDE:
-			waveLength *= hordeDurationExtension;
-			totalToSpawn *= hordeDurationExtension;
-			break;
-		case PACK:
-			waveLength *= packDurationReduction;
-			break;
-		case ELITE:
-			totalToSpawn *= eliteNumberReduction;
-			//TODO: allow for setting tier and shape size
-			break;
-		default:
-			break;
-		}
-		nextWaveStartFrame += waveLength + waveDowntime;
+		int waveLength = getEffectiveWaveDuration(currWave);
+		totalToSpawn = getEffectiveWaveSize(currWave);
+		nextWaveStartFrame += waveLength + getEffectiveWaveDowntime(currWave);
 		
 		spawnedThisWave = 0;
-		spawnPeriod = waveLength / totalToSpawn;
+		spawnPeriod = Math.max(1, waveLength / totalToSpawn);
 		
 		//TODO: remove debugging prints
 		System.out.println("Curr Wave: " + currWave.enemy + " (tier=" + currWave.enemy.tier + ") " + currWave.modifier);

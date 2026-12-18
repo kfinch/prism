@@ -18,7 +18,6 @@ import javax.swing.JPanel;
 
 import util.Animation;
 import util.Point2d;
-import backEnd.Buff;
 import backEnd.Enemy;
 import backEnd.EnemyWave;
 import backEnd.EnemyWaveGenerator;
@@ -26,6 +25,7 @@ import backEnd.Entity;
 import backEnd.GameRunner;
 import backEnd.GameState;
 import backEnd.LightSource;
+import backEnd.Tower;
 import backEnd.WaveModifier;
 
 public class GamePanel extends JPanel implements MouseListener, MouseMotionListener, KeyListener {
@@ -334,14 +334,7 @@ public class GamePanel extends JPanel implements MouseListener, MouseMotionListe
 		
 		//if tower mouseover, fill tower info panel
 		if(game.towerMouseOver != null){
-			//TODO: remove debugging prints (these of buffs)
-			if(game.gameState.frameNumber % 20 == 0){
-				System.out.println("buffs on curr tower: ");
-				for(Buff b : game.towerMouseOver.buffs.values())
-					System.out.println(b);
-			}
-			
-			List<String> towerStats = new ArrayList<String>();
+			List<String> towerStats = new ArrayList<>();
 			
 			towerStats.add(game.towerMouseOver.name + " [Tier " + game.towerMouseOver.tier + "]");
 			
@@ -362,8 +355,35 @@ public class GamePanel extends JPanel implements MouseListener, MouseMotionListe
 			
 			if(game.towerMouseOver.canAOE)
 				towerStats.add("Attack AOE: " + String.format("%.1f", game.towerMouseOver.attackAOE.modifiedValue));
+
+			Font towerInfoFont = new Font(Font.SANS_SERIF, Font.BOLD, Math.max(1, (int) (unitSize*0.22)));
+			Font towerDetailsFont = new Font(Font.SANS_SERIF, Font.PLAIN, Math.max(1, (int) (unitSize*0.20)));
+			int leftMargin = Math.max(1, unitSize/20);
+			int maxTextWidth = unitSize*5 - leftMargin*2;
+			int lineSpacing = Math.max(1, unitSize/20);
+			int textY = yLineBot2;
+			g2d.setFont(towerInfoFont);
+			g2d.setColor(panelFontColor);
+			for(String stat : towerStats){
+				textY += towerInfoFont.getSize() + lineSpacing;
+				g2d.drawString(stat, xLineCenter1 + leftMargin, textY);
+			}
 			
-			drawStatsBox(g2d, xLineCenter1, yLineBot2, panelFont, panelFontColor, 1*subUnitSize, 2*subUnitSize, towerStats);
+			if(game.towerMouseOver.description != null && !game.towerMouseOver.description.isEmpty())
+				textY = drawWrappedText(g2d, game.towerMouseOver.description, towerDetailsFont,
+						panelFontColor, xLineCenter1 + leftMargin, textY, maxTextWidth, lineSpacing);
+			
+			List<Tower.UpgradeOption> upgradeOptions = game.towerMouseOver.getUpgradeOptions();
+			if(!upgradeOptions.isEmpty()){
+				textY = drawWrappedText(g2d, "Upgrade options:", towerDetailsFont,
+						panelFontColor, xLineCenter1 + leftMargin, textY, maxTextWidth, lineSpacing);
+				for(Tower.UpgradeOption option : upgradeOptions){
+					String upgrade = option.color + ": " + option.towerName + " (" +
+							String.format("%.0f", option.cost) + " " + getColorName(option.color) + ")";
+					textY = drawWrappedText(g2d, upgrade, towerDetailsFont, panelFontColor,
+							xLineCenter1 + leftMargin, textY, maxTextWidth, lineSpacing);
+				}
+			}
 		}
 		
 		//if enemy wave incoming, fill enemy info panel
@@ -434,6 +454,42 @@ public class GamePanel extends JPanel implements MouseListener, MouseMotionListe
 		for(String s : stats){
 			g2d.drawString(s, cornerX + leftMargin, cornerY + linePeriod*i);
 			i++;
+		}
+	}
+	
+	private int drawWrappedText(Graphics2D g2d, String text, Font font, Color fontColor,
+								int x, int y, int maxWidth, int lineSpacing){
+		g2d.setFont(font);
+		g2d.setColor(fontColor);
+		java.awt.FontMetrics metrics = g2d.getFontMetrics();
+		List<String> lines = new ArrayList<String>();
+		StringBuilder line = new StringBuilder();
+		for(String word : text.split("\\s+")){
+			String candidate = line.length() == 0 ? word : line + " " + word;
+			if(line.length() > 0 && metrics.stringWidth(candidate) > maxWidth){
+				lines.add(line.toString());
+				line = new StringBuilder(word);
+			}
+			else{
+				line = new StringBuilder(candidate);
+			}
+		}
+		if(line.length() > 0)
+			lines.add(line.toString());
+		
+		for(String wrappedLine : lines){
+			y += font.getSize() + lineSpacing;
+			g2d.drawString(wrappedLine, x, y);
+		}
+		return y;
+	}
+	
+	private String getColorName(char color){
+		switch(color){
+		case 'R': return "red";
+		case 'G': return "green";
+		case 'B': return "blue";
+		default: throw new IllegalArgumentException("Invalid tower upgrade color: " + color);
 		}
 	}
 

@@ -1,0 +1,65 @@
+plugins {
+    id 'application'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['Prism/src']
+        }
+    }
+    test {
+        java {
+            srcDirs = ['Prism/test']
+        }
+    }
+}
+
+application {
+    mainClass = 'frontEnd.PrismFrontEnd'
+}
+
+tasks.register('testGameStateLighting', JavaExec) {
+    group = 'verification'
+    description = 'Runs GameState lighting regression checks.'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'backEnd.GameStateLightingTest'
+}
+
+tasks.register('testTowerUpgradeOptions', JavaExec) {
+    group = 'verification'
+    description = 'Runs tower upgrade option regression checks.'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'backEnd.TowerUpgradeOptionsTest'
+}
+
+tasks.register('testTowerLightingAppearance', JavaExec) {
+    group = 'verification'
+    description = 'Runs tower lighting appearance regression checks.'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'backEnd.TowerLightingAppearanceTest'
+}
+
+tasks.register('testEnemyWaveGeneratorPreferences', JavaExec) {
+    group = 'verification'
+    description = 'Runs enemy wave preference regression checks.'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'backEnd.EnemyWaveGeneratorPreferencesTest'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('testGameStateLighting')
+    dependsOn tasks.named('testTowerUpgradeOptions')
+    dependsOn tasks.named('testTowerLightingAppearance')
+    dependsOn tasks.named('testEnemyWaveGeneratorPreferences')
+}
